@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b34"><meta name="description" content="Log meals by photo and track your daily calories, hydration and weight.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css">
+<title>Platepace · Daily nutrition tracker</title>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#today" aria-label="Platepace home"><span class="mark" data-icon="logo"></span><span>Platepace<small>NUTRITION JOURNAL</small></span></a>
+    <nav aria-label="Main navigation">
+      <a href="#today" data-view="today"><i data-icon="grid"></i>Today</a>
+      <a href="#plan" data-view="plan"><i data-icon="calendar"></i>Meal plan</a>
+      <a href="#progress" data-view="progress"><i data-icon="chart"></i>Progress</a>
+      <a href="#settings" data-view="settings"><i data-icon="settings"></i>Settings</a>
+    </nav>
+    <div class="side-foot"><span class="side-icon" data-icon="lock"></span><div><strong>Your private journal</strong><small>Saved in this browser</small></div></div>
+  </aside>
+  <main id="main">
+    <header class="topbar"><span id="breadcrumb">Overview</span><button class="date-button" type="button" id="date-button"><i data-icon="calendar"></i><span id="date-label"></span></button></header>
+    <div id="view"></div>
+  </main>
+</div>
+<dialog id="modal" aria-labelledby="modal-title"><div id="dialog-content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
