@@ -1,3 +1,4 @@
+import {mountAccounts} from './account.js';
 import {calories, goalRate, mealPlan, FOODS, DRINKS, photoChoices, estimateTotals, nextMealIdeas} from './nutrition.js';
 
 const icons = {
@@ -23,11 +24,15 @@ const $ = selector => document.querySelector(selector);
 const view = $('#view');
 const modal = $('#modal');
 const dialog = $('#dialog-content');
-const storageKey = 'platepace-journal-v1';
+const guestKey = 'platepace-journal-v1';
+let storageKey = guestKey;
 const initial = { profile:null, days:{}, weights:[], savedMeals:[], ideas:{mode:'home',minutes:20,vegetarian:false,leftovers:[]}, reminders:{ calories:false, water:false, interval:120 }, alerts:{} };
-let state;
-try { state = {...initial, ...JSON.parse(localStorage.getItem(storageKey) || '{}')}; }
-catch { state = {...initial}; }
+function readJournal(key) {
+  const defaults = JSON.parse(JSON.stringify(initial));
+  try { return {...defaults, ...JSON.parse(localStorage.getItem(key) || '{}')}; }
+  catch { return defaults; }
+}
+let state = readJournal(storageKey);
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); }
   catch { notice('This browser could not save your changes.'); }
@@ -545,7 +550,7 @@ function renderSettings() {
     field('waterGoal','Water goal (ml)',250,6000,50,waterGoal()) + '</div><p class="helper">The app estimates a gradual calorie target from your profile and activity. If you’re pregnant, breastfeeding, or following a clinician’s nutrition plan, use your clinician’s guidance.</p><div id="profile-error" role="alert"></div><button class="button primary" type="submit">' + icon('check',18) + 'Save profile</button></form>' +
     (state.profile ? '<div class="profile-result"><strong>' + (target ? n(target) + ' kcal/day estimated target' : 'Daily target unavailable for this profile') + '</strong><p>' + (goalRate(p) > 1 ? 'Your goal would require about ' + goalRate(p).toFixed(1) + ' kg per week. This exceeds gradual weight-loss guidance of about 0.5–1 kg per week. Talk with a healthcare professional about a suitable timeline.' : 'Your goal is ' + p.goal + ' kg. Weight changes vary, so use your logged trend to review progress.') + ' <a href="https://www.nhs.uk/conditions/overweight-and-obesity/" target="_blank" rel="noopener">NHS guidance</a></p></div>' : '') + '</section>' +
     '<div class="settings-stack"><section class="card settings-card"><div class="card-head"><div class="label-icon"><span>' + icon('bell') + '</span><div><h2>Reminders</h2><p>While Platepace is open</p></div></div></div><form id="reminder-form"><label class="toggle"><span>Calorie target alert<small>Once per day at 85% of target</small></span><input type="checkbox" name="calories" ' + (state.reminders.calories ? 'checked' : '') + '></label><label class="toggle"><span>Water reminders<small>From 8 am to 9 pm, until your goal</small></span><input type="checkbox" name="water" ' + (state.reminders.water ? 'checked' : '') + '></label><label>Water reminder frequency<select name="interval">' + [60,90,120,180].map(value => '<option value="' + value + '" ' + (value === state.reminders.interval ? 'selected' : '') + '>' + value + ' minutes</option>').join('') + '</select></label><div class="settings-actions"><button class="button primary" type="submit">Save reminders</button><button class="button secondary" type="button" id="notifications">Enable device alerts</button></div><p class="helper" id="notification-state"></p></form></section>' +
-    '<section class="card settings-card"><h2>Your data</h2><p class="helper">Your entries stay in this browser. Export a copy before clearing browser data or switching devices.</p><button class="button secondary" id="export" type="button">Export journal</button></section></div></div>';
+    '<section class="card settings-card"><h2>Your data</h2><p class="helper">Your entries stay in this browser. Export a copy before clearing browser data or switching devices.</p><button class="button secondary" id="export" type="button">Export journal</button><p class="helper"><a href="./privacy.html">Privacy policy</a></p></section></div></div>';
   $('#profile-form').onsubmit = event => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
@@ -584,3 +589,29 @@ function renderSettings() {
 window.addEventListener('hashchange', () => { closeModal(); render(); window.scrollTo(0,0); });
 render();
 waterReminder();
+
+function canCopyGuest() {
+  try { return storageKey !== guestKey && localStorage.getItem(storageKey) === null && localStorage.getItem(guestKey) !== null; }
+  catch { return false; }
+}
+mountAccounts({
+  switchJournal(uid) {
+    const key = uid ? guestKey + ':account:' + uid : guestKey;
+    if (key === storageKey) return;
+    closeModal();
+    storageKey = key;
+    state = readJournal(key);
+    activeDate = today;
+    render();
+  },
+  canCopyGuest,
+  copyGuest() {
+    if (!canCopyGuest()) return false;
+    try {
+      localStorage.setItem(storageKey,localStorage.getItem(guestKey));
+      state = readJournal(storageKey);
+      render();
+      return true;
+    } catch { return false; }
+  }
+});

@@ -19,11 +19,12 @@
     <div class="side-foot"><span class="side-icon" data-icon="lock"></span><div><strong>Your private journal</strong><small>Saved in this browser</small></div></div>
   </aside>
   <main id="main">
-    <header class="topbar"><span id="breadcrumb">Overview</span><button class="date-button" type="button" id="date-button"><i data-icon="calendar"></i><span id="date-label"></span></button></header>
+    <header class="topbar"><span id="breadcrumb">Overview</span><div class="topbar-actions"><button class="date-button" type="button" id="date-button"><i data-icon="calendar"></i><span id="date-label"></span></button><button type="button" class="button secondary account-button" id="account-button" hidden>Sign in</button></div></header>
     <div id="view"></div>
   </main>
 </div>
 <dialog id="modal" aria-labelledby="modal-title"><div id="dialog-content"></div></dialog>
+<dialog id="account-dialog" aria-labelledby="account-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="./app.js"></script>
 </body>

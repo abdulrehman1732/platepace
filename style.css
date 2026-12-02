@@ -53,3 +53,10 @@
 .next-idea-link{font-size:.88rem;font-weight:700;margin-top:9px}
 #idea-title{scroll-margin:18px}
 #show-all-ideas{margin-top:9px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.account-button{min-height:40px}
+#account-dialog{padding:20px;width:min(92vw,440px)}
+#account-detail,#account-status{margin:0 0 12px}
+#account-status:empty{display:none}
+#account-actions{display:grid;gap:9px}
+#account-actions form{margin:0 0 2px}
